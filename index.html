@@ -42,4 +42,34 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <div class="card rv"><div class=prog>🤝</div><h3>Youth Volunteers</h3><p>Young leaders running campaigns in their own neighbourhoods.</p><b>4,800 volunteers</b></div></div></div></section>
 <section><div class=wrap><h2 style=font-size:40px>From the field</h2><div class=gallery><figure><img src=img-ngo-children.jpg alt="NGO education program"></figure><figure><img src=img-ngo-classroom.jpg alt="Classroom learning"></figure><figure><img src=img-ngo-women-portrait.jpg alt="Women leader portrait"></figure></div></div></section><section class=story id=stories><div class=wrap><h2 style=font-size:40px>Stories from the field</h2><div class=grid><div class="card rv"><h3>“I run my own shop now.”</h3><p>— Rina, Khulna (demo story)</p></div><div class="card rv"><h3>“My daughter stayed in school.”</h3><p>— Fatema, Mymensingh (demo story)</p></div><div class="card rv"><h3>“Clean water changed our mornings.”</h3><p>— Hasina, Cox's Bazar (demo story)</p></div></div></div></section>
 <section id=donate><div class=wrap><div class=grid style=grid-template-columns:1fr 1fr><div><h2 style=font-size:42px>Donate or join us</h2><p>Demo flow: the form saves one row to a Google Sheet and opens WhatsApp with the same details — no database needed.</p><p>৳500 = school kit · ৳2,000 = skills training · ৳5,000 = small business seed</p></div><form class=card onsubmit="demo(event,'NGO donation/join')"><label>Name<input name=name required></label><label>Phone<input name=phone required pattern='01[3-9][0-9]{8}' placeholder='01XXXXXXXXX'></label><label>I want to<select name=type><option>Donate</option><option>Volunteer</option><option>Partner</option></select></label><label>Amount / interest<input name=amount placeholder='৳2,000'></label><button class=btn>Send via WhatsApp + Sheet</button><p id=out></p></form></div></div></section>
-<footer style=background:#063d2c;color:#fff;padding:34px 0><div class=wrap>Asha Foundation — demo sample. Replace with your organisation, programs and audited numbers.</div><p style="margin-top:10px;font-size:13px;opacity:.85"><a href="./">Portfolio</a> · <a href="about.html">About the developer — Md Shohanuzzaman</a></p></footer><a class="btn sticky" href=https://wa.me/8801323579979>💬 WhatsApp</a><script>const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')));document.querySelectorAll('.rv').forEach(e=>io.observe(e));function demo(e,kind){e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);document.getElementById('out').innerHTML='<b>Demo saved to Google Sheet row:</b><br>'+Object.entries(o).map(([k,v])=>k+': '+v).join(' | ');const msg=encodeURIComponent(kind+'\n'+Object.entries(o).map(([k,v])=>k+': '+v).join('\n'));window.open('https://wa.me/8801323579979?text='+msg,'_blank')}</script></body></html>
+<footer style=background:#063d2c;color:#fff;padding:34px 0><div class=wrap>Asha Foundation — demo sample. Replace with your organisation, programs and audited numbers.</div><p style="margin-top:10px;font-size:13px;opacity:.85"><a href="./">Portfolio</a> · <a href="about.html">About the developer — Md Shohanuzzaman</a></p></footer><a class="btn sticky" href=https://wa.me/8801323579979>💬 WhatsApp</a><script>const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')));document.querySelectorAll('.rv').forEach(e=>io.observe(e));function demo(e,kind){e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);document.getElementById('out').innerHTML='<b>Demo saved to Google Sheet row:</b><br>'+Object.entries(o).map(([k,v])=>k+': '+v).join(' | ');const msg=encodeURIComponent(kind+'\n'+Object.entries(o).map(([k,v])=>k+': '+v).join('\n'));window.open('https://wa.me/8801323579979?text='+msg,'_blank')}</script>
+<!-- admin-panel-link + local admin sync -->
+<script>
+(function(){var SLUG='ngo-english',K='adm_'+SLUG+'_';
+function load(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){localStorage.setItem(K+k,JSON.stringify(v))}
+document.addEventListener('DOMContentLoaded',function(){
+ var f=document.querySelector('footer');if(f&&!f.querySelector('a[href$="admin.html"]')){var a=document.createElement('a');a.href='admin.html';a.textContent='Admin';a.style.cssText='opacity:.65;font-size:13px;margin-left:14px';f.appendChild(a)}
+ var settings=load('settings',null),items=load('items',null);
+ if(settings&&settings.wa){document.querySelectorAll('a[href*="wa.me/"]').forEach(function(a){a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+settings.wa)})}
+ /* admin item overrides (only when no POS API link): update product/menu cards in place */
+ if(items&&items.length&&!(settings&&settings.api)){
+  var live=items.filter(function(i){return i.published&&i.available});
+  var heads=[].slice.call(document.querySelectorAll('h3,h4')).filter(function(h){var c=h.closest('article,li,div');return c&&/৳|Tk|BDT/.test(c.textContent)&&c.textContent.length<400});
+  live.slice(0,heads.length).forEach(function(it,i){var h=heads[i],card=h.closest('article,li,div');
+   h.textContent=it.name;
+   var walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT),n;
+   while(n=walker.nextNode()){if(/৳\s?[\d,]+/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace(/৳\s?[\d,]+/,'৳'+Number(it.price).toLocaleString());break}}
+   if(it.photo){var img=card.querySelector('img');if(img)img.src=it.photo}
+  });
+ }
+ /* capture orders/leads from forms into admin inbox */
+ document.querySelectorAll('form').forEach(function(form){form.addEventListener('submit',function(){
+  var fd=new FormData(form),o={status:'new',time:new Date().toLocaleString(),name:'',phone:'',detail:[]};
+  fd.forEach(function(v,k){if(/name/i.test(k))o.name=v;else if(/phone|mobile|tel/i.test(k))o.phone=v;else if(v)o.detail.push(k+': '+v)});
+  o.detail=o.detail.join(' · ').slice(0,300);var orders=load('orders',[]);orders.push(o);save('orders',orders);
+ })});
+});
+})();
+</script>
+</body></html>
